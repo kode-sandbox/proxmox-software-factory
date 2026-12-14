@@ -24,7 +24,7 @@ bash platform/sync/deploy.sh hello-factory
 - `templates/web-app-standard/` — Golden Template（Next.js + TS + Tailwind + shadcn/ui + Drizzle + AI SDK + Zod）
 - `apps/{slug}/` — アプリ本体。AIのアプリ開発PRは単一アプリ配下のみ変更可（Gate 0で強制）
 - `platform/gate/` — Golden Gate v1（プラグイン式CI関門）
-- `platform/db/` — 共有PostgreSQL (pgvector/pg17)、アプリ別DB分離
+- `platform/db/` — 共有PostgreSQL (pgvector/pg17)、DB分割（1アプリ＝1専用DB＋1専用ロール、スキーマ分割はしない）
 - `platform/proxy/` — caddy-docker-proxy（ラベル駆動HTTPS公開）
 - `platform/sync/` — 差分デプロイ
 
