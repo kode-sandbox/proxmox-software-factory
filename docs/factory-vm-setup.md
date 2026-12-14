@@ -5,7 +5,11 @@ Proxmox上に工場VMを1台作り、Software Factory を稼働させるまで�
 
 > **実行ユーザーの原則（重要）**: OS設定（1節・6節・ファイアウォール・Runnerの `svc.sh`）は `root`、それ以外（リポジトリ配置・シークレット生成・Runnerの `config.sh`・基盤起動・初回疎通）は運用ユーザー **`factory`** で実行する。GitHub Actions Runner は root では起動できない（`Must not run with sudo`）。
 
-> **セキュリティ前提**: このリポジトリは **Private で運用すること**（Self-hosted Runner はマージ後デプロイ専用。PR検品の Golden Gate は GitHub-hosted runner で実行される設計）。Runner実行ユーザー `factory` は docker グループ所属＝ホストroot同等の権限を持つため、未信頼コードを工場VMで実行しないこと。各アプリコンテナに `/var/run/docker.sock` を絶対にマウントしない（Gateでも禁止済み）。
+> **セキュリティ前提**: このリポジトリは **Public で運用する**（こうちゃんの決定 2026-12-14、ポートフォリオとして公開）。Public前提のため以下を厳守すること:
+> - **Self-hosted Runner は `main` への push（デプロイ）専用**。`pull_request` / `pull_request_target` トリガーのワークフローで Self-hosted Runner を**絶対に使わない**（外部PRのコードが工場VMで実行されると即乗っ取りになる）。PR検品の Golden Gate は GitHub-hosted runner で実行される現行設計を維持する。
+> - GitHub設定で **Fork pull request workflows は承認必須** にする（7節）。
+> - リポジトリの Secrets に機密を登録しない。工場のシークレットはVM上の `/srv/factory-secrets/` のみ（現行設計通り）。
+> - Runner実行ユーザー `factory` は docker グループ所属＝ホストroot同等の権限を持つ。各アプリコンテナに `/var/run/docker.sock` を絶対にマウントしない（Gateでも禁止済み）。
 
 ## 0. VMスペック
 - OS: Debian 12（Bookworm）
