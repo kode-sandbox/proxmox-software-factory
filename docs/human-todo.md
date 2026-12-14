@@ -7,10 +7,10 @@
 ## A. 決める・用意する（最初に）
 - [ ] **ベースドメインを決める**: 例 `factory.<あなたのドメイン>.duckdns.org` または `factory.xxx.ts.net`
       → 決めたらノアに伝える（`factory.example.duckdns.org` のプレースホルダを一括置換してコミットする）
-- [ ] **GitHubリポジトリを作成する**（private推奨、名前例: `software-factory`）→ URLをノアに伝える（remote追加とpushはノア側でも可）
+- [x] **GitHubリポジトリを作成する** → `kode-sandbox/proxmox-software-factory` 作成済み、2026-12-14 push完了（注: このリポジトリは SHA-256 形式。ローカルも SHA-256 で運用すること）
 
 ## B. GitHub側の設定
-- [ ] リポジトリを push する（AのURLがあればノアが実行可）
+- [x] リポジトリを push する → 2026-12-14 完了 (main, 6コミット)
 - [ ] **Branch Protection / Rulesets を設定**（Settings → Rules → Rulesets、対象: main）
   - [ ] Pull Request 経由のマージを必須にする
   - [ ] ステータスチェック **Golden Gate** を必須にする
