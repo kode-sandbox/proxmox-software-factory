@@ -5,8 +5,8 @@
 所要時間の目安: A〜C で半日、D は工場VMの準備状況次第。
 
 ## A. 決める・用意する（最初に）
-- [ ] **ベースドメインを決める**: 例 `factory.<あなたのドメイン>.duckdns.org` または `factory.xxx.ts.net`
-      → 決めたらノアに伝える（`factory.example.duckdns.org` のプレースホルダを一括置換してコミットする）
+- [x] **ベースドメインを決める** → `arasaka-sys.duckdns.org`（DuckDNS）に決定（2026-12-14）。全ファイルのプレースホルダ置換済み。アプリURLは `https://{slug}.arasaka-sys.duckdns.org`
+      ※ `*.ts.net` は不採用: Tailscale証明書がマシン名分しか発行されず `{slug}.` サブドメインに使えないため
 - [x] **GitHubリポジトリを作成する** → `kode-sandbox/proxmox-software-factory` 作成済み、2026-12-14 push完了（注: このリポジトリは SHA-256 形式。ローカルも SHA-256 で運用すること）
 
 ## B. GitHub側の設定
@@ -28,7 +28,7 @@
 - [ ] 共有基盤を起動:
   - [ ] `docker compose -f platform/db/compose.yaml up -d`（PostgreSQL/pgvector）
   - [ ] `docker compose -f platform/proxy/compose.yaml up -d`（caddy-docker-proxy）
-  - [ ] DNSで `*.{BASE_DOMAIN}` を工場VMに向ける（ワイルドカード）。ルーター側で 80/443 ポートを工場VMへ転送
+  - [ ] DuckDNSの `arasaka-sys` が工場VMのグローバルIPを指していることを維持する（IPが変わる場合はDuckDNS更新トークンで追随。サブドメインは自動で同じIPに解決される）。ルーター側で 80/443 ポートを工場VMへ転送
 - [ ] **Self-hosted Runner を登録**: リポジトリ Settings → Actions → Runners → New self-hosted runner（工場VM上で実行、ラベル `self-hosted, factory`）
 
 ## D. 初回疎通確認（Cの後）

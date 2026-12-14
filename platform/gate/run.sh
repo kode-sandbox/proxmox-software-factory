@@ -36,7 +36,7 @@ done
   echo "## Golden Gate 検品レポート: \`$SLUG\`"
   echo ""
   echo "- 変更ファイル数: $changed"
-  echo "- 予定URL: https://$SLUG.${BASE_DOMAIN:-factory.example.duckdns.org}"
+  echo "- 予定URL: https://$SLUG.${BASE_DOMAIN:-arasaka-sys.duckdns.org}"
   echo ""
   echo "| Check | Result | Detail |"
   echo "|---|---|---|"

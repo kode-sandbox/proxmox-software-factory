@@ -17,7 +17,7 @@ services:
       - factory-proxy
       - factory-db
     labels:
-      caddy: your-app-slug.${BASE_DOMAIN:-factory.example.duckdns.org}
+      caddy: your-app-slug.${BASE_DOMAIN:-arasaka-sys.duckdns.org}
       caddy.reverse_proxy: "{{upstreams 3000}}"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/healthz || exit 1"]

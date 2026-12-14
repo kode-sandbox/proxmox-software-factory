@@ -25,8 +25,8 @@ docker compose -f "$APP/compose.yaml" up -d
 
 echo "[deploy] $SLUG: health"
 for i in $(seq 1 30); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' "https://$SLUG.${BASE_DOMAIN:-factory.example.duckdns.org}/healthz" || true)"
-  [[ "$code" == "200" ]] && { echo "[deploy] $SLUG: OK https://$SLUG.${BASE_DOMAIN:-factory.example.duckdns.org}"; exit 0; }
+  code="$(curl -s -o /dev/null -w '%{http_code}' "https://$SLUG.${BASE_DOMAIN:-arasaka-sys.duckdns.org}/healthz" || true)"
+  [[ "$code" == "200" ]] && { echo "[deploy] $SLUG: OK https://$SLUG.${BASE_DOMAIN:-arasaka-sys.duckdns.org}"; exit 0; }
   sleep 2
 done
 echo "[deploy] $SLUG: health check timed out" >&2; exit 1

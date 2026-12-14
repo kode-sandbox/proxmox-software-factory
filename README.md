@@ -3,7 +3,7 @@
 Issue起票 → AI実装PR → Golden Gate検品 → 人間承認マージ → 変更アプリのみ自動デプロイ、の一気通貫基盤。
 中規模Webアプリ（外部データ収集・LLM評価・DB永続化・リッチUI）を 5〜15本、継続開発するための工場です。
 
-- **ベースドメイン**: `factory.example.duckdns.org`（プレースホルダ。実運用前に実際の `BASE_DOMAIN` に置換すること）
+- **ベースドメイン**: `arasaka-sys.duckdns.org`（DuckDNS、2026-12-14決定。アプリは `https://{slug}.arasaka-sys.duckdns.org` で公開）
 - **対象リポジトリ**: ローカル `~/workspace/software-factory`（GitHubへpushする際はリモートを追加）
 
 ## MVPの動かし方
@@ -17,7 +17,7 @@ docker compose -f platform/db/compose.yaml up -d
 
 # 3. 工場VMでのみ: 1アプリをデプロイ
 bash platform/sync/deploy.sh hello-factory
-# 公開URL: https://hello-factory.factory.example.duckdns.org
+# 公開URL: https://hello-factory.arasaka-sys.duckdns.org
 ```
 
 ## 構成
