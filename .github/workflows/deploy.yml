@@ -1,0 +1,35 @@
+name: Deploy
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**"]
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: [self-hosted, factory]
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - id: slugs
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+        run: |
+          # agyレビュー採用: 2点ドットで最終ツリー差分を取り squash/複数コミットの取りこぼしを防ぐ
+          if [[ "$BEFORE" =~ ^0+$ ]] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+            echo "::error::before is all-zero or unreachable; refusing bulk deploy. Run deploy.sh manually with explicit slug."
+            exit 1
+          fi
+          slugs="$(git diff --name-only "$BEFORE" "$AFTER" -- apps/ | cut -d/ -f2 | sort -u | grep -E '^[a-z][a-z0-9-]*$' || true)"
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+          printf 'changed slugs: %s\n' "$slugs"
+      - name: Deploy changed apps
+        run: |
+          for slug in ${{ steps.slugs.outputs.slugs }}; do
+            if [[ -d "apps/$slug" ]]; then
+              bash platform/sync/deploy.sh "$slug"
+            else
+              echo "::warning::slug $slug was deleted; automatic removal is Iter 2 scope, skipping"
+            fi
+          done

@@ -1,0 +1,54 @@
+name: Golden Gate
+on:
+  pull_request:
+    paths: ["apps/**"]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      # Gate本体は必ず base ブランチ側を使う (PR側スクリプト実行によるGate改変突破を防ぐ)
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+      - uses: actions/checkout@v4
+        with:
+          path: pr
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install pyyaml
+      - id: slug
+        working-directory: pr
+        run: |
+          slug="$(git diff --name-only origin/${{ github.base_ref }}...HEAD -- apps/ | cut -d/ -f2 | sort -u | head -1)"
+          echo "slug=$slug" >> "$GITHUB_OUTPUT"
+      - id: gate
+        working-directory: pr
+        env:
+          GATE_BASE_REF: origin/${{ github.base_ref }}
+          GATE_HEAD_REF: HEAD
+          GATE_REPORT_PATH: ${{ github.workspace }}/gate-report.md
+        run: bash "$GITHUB_WORKSPACE/base/platform/gate/run.sh" "${{ steps.slug.outputs.slug }}"
+      - if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = fs.readFileSync(process.env.REPORT, 'utf8');
+            const marker = '<!-- golden-gate-report -->';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number });
+            const existing = comments.find(c => c.body.includes(marker));
+            const payload = marker + '\n' + body;
+            if (existing) {
+              await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body: payload });
+            } else {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body: payload });
+            }
+        env:
+          REPORT: ${{ github.workspace }}/gate-report.md

@@ -1,0 +1,37 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - path: /srv/factory-secrets/common.env
+        required: false
+      - path: /srv/factory-secrets/hello-factory.env
+        required: false
+    environment:
+      DATABASE_URL: "postgres://app_hello_factory:changeme@factory-postgres:5432/app_hello_factory"
+    volumes:
+      - /srv/factory-data/hello-factory:/data
+    networks:
+      - factory-proxy
+      - factory-db
+    labels:
+      caddy: hello-factory.${BASE_DOMAIN:-factory.example.duckdns.org}
+      caddy.reverse_proxy: "{{upstreams 3000}}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/healthz || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    # === Iter 2: worker ===
+    # 同一イメージから起動する worker サービス (pg-boss) をここに追加する:
+    # worker:
+    #   build: { context: ., dockerfile: Dockerfile }
+    #   command: node src/worker/index.js
+    #   profiles: ["worker"]
+networks:
+  factory-proxy:
+    external: true
+  factory-db:
+    external: true

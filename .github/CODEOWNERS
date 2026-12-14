@@ -1,0 +1,5 @@
+# 基盤は人間レビュー必須。AIアプリ開発PRでは変更自体が Gate 0 で拒否される。
+.github/      @owner
+platform/     @owner
+templates/    @owner
+AGENTS.md     @owner

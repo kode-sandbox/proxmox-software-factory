@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: factory-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: factory_admin
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+      POSTGRES_DB: factory_admin
+    secrets:
+      - db_admin_password
+    volumes:
+      - /srv/factory-data/postgres:/var/lib/postgresql/data
+    networks:
+      - factory-db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U factory_admin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+secrets:
+  db_admin_password:
+    file: /srv/factory-secrets/db-admin-password.txt
+networks:
+  factory-db:
+    external: true
