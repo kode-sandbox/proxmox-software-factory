@@ -18,6 +18,8 @@
   - [ ] CODEOWNERS の `@owner` を自分のGitHubユーザー名に書き換える
 
 ## C. 工場VM（Proxmox）側の基盤起動
+
+具体手順は **`docs/factory-vm-setup.md`（工場VM構築ランブック）** にコマンド付きでまとめてある。以下はその要約チェックリスト。
 - [ ] 工場VMを用意し Docker / Docker Compose をインストールする
 - [ ] 外部ネットワークを作成: `docker network create factory-proxy` / `docker network create factory-db`
 - [ ] ディレクトリを作成: `sudo mkdir -p /srv/factory-data/{postgres,caddy} /srv/factory-secrets`
