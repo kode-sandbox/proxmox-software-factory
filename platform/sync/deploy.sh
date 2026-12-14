@@ -10,7 +10,7 @@ APP="$REPO_ROOT/apps/$SLUG"
 # HOOK: Iter2 removal — 削除slugの場合はここで compose down + 撤去を行う (現行は deploy.sh の対象外)
 
 echo "[deploy] $SLUG: init db"
-PGHOST="${PGHOST:-factory-postgres}" bash "$REPO_ROOT/platform/db/init-app-db.sh" "$SLUG" || echo "[deploy] WARN: db init skipped/failed (DB未起動の工場外環境では想定内)"
+bash "$REPO_ROOT/platform/db/init-app-db.sh" "$SLUG" || echo "[deploy] WARN: db init skipped/failed (DB未起動の工場外環境では想定内)"
 
 echo "[deploy] $SLUG: build"
 docker compose -f "$APP/compose.yaml" build

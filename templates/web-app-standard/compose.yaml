@@ -9,8 +9,7 @@ services:
         required: false
       - path: /srv/factory-secrets/your-app-slug.env
         required: false
-    environment:
-      DATABASE_URL: "postgres://app_your_app_slug:changeme@factory-postgres:5432/app_your_app_slug"
+    # DATABASE_URL は /srv/factory-secrets/{slug}.env から env_file 経由で渡す (APP_DB_PASSWORD と単一ソースで生成すること。ここに直書きしない)
     volumes:
       - /srv/factory-data/your-app-slug:/data
     networks:

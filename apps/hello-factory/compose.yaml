@@ -9,8 +9,7 @@ services:
         required: false
       - path: /srv/factory-secrets/hello-factory.env
         required: false
-    environment:
-      DATABASE_URL: "postgres://app_hello_factory:changeme@factory-postgres:5432/app_hello_factory"
+    # DATABASE_URL は /srv/factory-secrets/hello-factory.env から env_file 経由で渡す (APP_DB_PASSWORD と単一ソースで生成すること。ここに直書きしない)
     volumes:
       - /srv/factory-data/hello-factory:/data
     networks:

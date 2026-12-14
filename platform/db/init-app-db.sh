@@ -7,7 +7,10 @@
 #     => 専用ロールは他アプリのDBへ接続できない
 #   - 専用DB上で CREATE EXTENSION IF NOT EXISTS vector (publicスキーマ、冪等)
 #   - publicスキーマ: PUBLIC権限を剥奪し、専用ロールに ALL を付与 (アプリは Drizzle 標準の public 前提)
-# 使い方: init-app-db.sh <slug> / 接続は PGHOST 等の libpq 環境変数、管理ロールは PGADMINUSER (既定 factory_admin)。
+# 使い方: init-app-db.sh <slug>
+# psql は factory-postgres コンテナ内で実行する (docker exec)。ホストに psql は不要で、
+# コンテナ名がホストから解決できない問題や 5432 のホスト公開も不要になる。
+# 管理ロールは PGADMINUSER (既定 factory_admin)、コンテナ名は PG_CONTAINER で上書き可。
 set -euo pipefail
 SLUG="${1:?usage: init-app-db.sh <slug>}"
 [[ "$SLUG" =~ ^[a-z][a-z0-9-]{0,46}[a-z0-9]$|^[a-z]$ && "$SLUG" != *--* ]] || { echo "invalid slug: $SLUG" >&2; exit 1; }
@@ -17,7 +20,9 @@ SECRET_FILE="/srv/factory-secrets/$SLUG.env"
 APP_PW=""
 if [[ -f "$SECRET_FILE" ]]; then APP_PW="$(grep -E '^APP_DB_PASSWORD=' "$SECRET_FILE" | head -1 | cut -d= -f2- || true)"; fi
 APP_PW="${APP_PW:-$(openssl rand -hex 24)}"
-PSQL_ADMIN=(psql -v ON_ERROR_STOP=1 -U "$ADMIN" -d postgres -At)
+PG_CONTAINER="${PG_CONTAINER:-factory-postgres}"
+docker inspect "$PG_CONTAINER" >/dev/null 2>&1 || { echo "postgres container not running: $PG_CONTAINER" >&2; exit 1; }
+PSQL_ADMIN=(docker exec -i "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U "$ADMIN" -d postgres -At)
 
 # 段階1: 専用ロールの作成/属性・パスワード収束 + ロール所属の剥奪
 "${PSQL_ADMIN[@]}" -v db="$DB" -v pw="$APP_PW" <<'SQL'
@@ -42,7 +47,7 @@ SELECT format('GRANT CONNECT, TEMPORARY ON DATABASE %I TO %I', :'db', :'db') \ge
 SQL
 
 # 段階3: 専用DB内: publicスキーマ分離 + pgvector 冪等有効化
-psql -v ON_ERROR_STOP=1 -U "$ADMIN" -d "$DB" -At -v db="$DB" -v admin="$ADMIN" <<'SQL'
+docker exec -i "$PG_CONTAINER" psql -v ON_ERROR_STOP=1 -U "$ADMIN" -d "$DB" -At -v db="$DB" -v admin="$ADMIN" <<'SQL'
 SELECT format('ALTER SCHEMA public OWNER TO %I', :'admin') \gexec
 SELECT format('REVOKE ALL ON SCHEMA public FROM PUBLIC') \gexec
 SELECT format('GRANT ALL ON SCHEMA public TO %I', :'db') \gexec
