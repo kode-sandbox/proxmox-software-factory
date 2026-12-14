@@ -28,7 +28,7 @@
 - [ ] 共有基盤を起動:
   - [ ] `docker compose -f platform/db/compose.yaml up -d`（PostgreSQL/pgvector）
   - [ ] `docker compose -f platform/proxy/compose.yaml up -d`（caddy-docker-proxy）
-  - [ ] DuckDNSの `arasaka-sys` が工場VMのグローバルIPを指していることを維持する（IPが変わる場合はDuckDNS更新トークンで追随。サブドメインは自動で同じIPに解決される）。ルーター側で 80/443 ポートを工場VMへ転送
+  - [ ] DuckDNSの `arasaka-sys` が工場VMのグローバルIPを指していることを維持する（IPが変わる場合はDuckDNS更新トークンで追随。サブドメインは自動で同じIPに解決される）。ルーター側で 80/443 ポートを工場VMへ転送し、**NPMは停止する**（入口はCaddyに一本化する決定済み 2026-12-14。NPMのワイルドカード証明書は引き継がない — Caddyが自動発行する）
 - [ ] **Self-hosted Runner を登録**: リポジトリ Settings → Actions → Runners → New self-hosted runner（工場VM上で実行、ラベル `self-hosted, factory`）
 
 ## D. 初回疎通確認（Cの後）
