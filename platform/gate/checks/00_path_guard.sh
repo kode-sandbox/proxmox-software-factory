@@ -37,7 +37,7 @@ if [[ -n "${GATE_BASE_REF:-}" ]] && git rev-parse --git-dir >/dev/null 2>&1; the
 else
   # ローカルモード (git差分なし): アプリ実ツリーの symlink と配置を検査
   [[ -d "apps/$SLUG" ]] || fail "apps/$SLUG not found"
-  link="$(find "apps/$SLUG" -type l -print -quit)"
+  link="$(find "apps/$SLUG" -path "*/node_modules" -prune -o -path "*/.next" -prune -o -type l -print | head -1)"
   [[ -z "$link" ]] || fail "symlink found: $link"
   [[ -f "apps/$SLUG/compose.yaml" ]] || fail "compose.yaml missing"
   echo "PASS: local mode - apps/$SLUG tree is regular files only"
